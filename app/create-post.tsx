@@ -180,11 +180,11 @@ export default function CreatePostScreen() {
         <ThemedText type="defaultSemiBold" style={styles.headerTitle}>新規投稿</ThemedText>
         <Pressable
           onPress={handleSubmit}
-          disabled={!imageBase64 || isSubmitting || !isDemoMode}
+          disabled={!imageBase64 || isSubmitting}
           style={[
             styles.submitButton,
             { backgroundColor: colors.tint },
-            (!imageBase64 || isSubmitting || !isDemoMode) && styles.submitButtonDisabled,
+            (!imageBase64 || isSubmitting) && styles.submitButtonDisabled,
           ]}
         >
           {isSubmitting ? (
