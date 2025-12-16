@@ -141,6 +141,7 @@ export const appRouter = router({
         imageBase64: z.string(),
         variety: z.string().max(255).optional(),
         description: z.string().max(2000).optional(),
+        needsAdvice: z.number().optional(),
       }))
       .mutation(async ({ ctx, input }) => {
         const buffer = Buffer.from(input.imageBase64, "base64");
@@ -152,6 +153,7 @@ export const appRouter = router({
           imageUrl: url,
           variety: input.variety,
           description: input.description,
+          needsAdvice: input.needsAdvice || 0,
         });
         
         return { id: postId, imageUrl: url };

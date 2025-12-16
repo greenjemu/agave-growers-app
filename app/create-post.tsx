@@ -50,6 +50,7 @@ export default function CreatePostScreen() {
   const [description, setDescription] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDemoMode, setIsDemoMode] = useState(false);
+  const [needsAdvice, setNeedsAdvice] = useState(false);
 
   // デモモード判定
   useEffect(() => {
@@ -116,8 +117,6 @@ export default function CreatePostScreen() {
       return;
     }
 
-
-
     setIsSubmitting(true);
     try {
       if (isDemoMode) {
@@ -138,6 +137,9 @@ export default function CreatePostScreen() {
           description: description || null,
           likesCount: 0,
           commentsCount: 0,
+          needsAdvice: needsAdvice ? 1 : 0,
+          sellerAdvice: null,
+          sellerAdviceAt: null,
           createdAt: new Date(),
           user: {
             id: user.id,
@@ -161,6 +163,7 @@ export default function CreatePostScreen() {
           imageBase64,
           variety: variety || undefined,
           description: description || undefined,
+          needsAdvice: needsAdvice ? 1 : 0,
         });
       }
     } finally {
@@ -271,6 +274,16 @@ export default function CreatePostScreen() {
               numberOfLines={4}
               textAlignVertical="top"
             />
+          </View>
+
+          <View style={[styles.formSection, { flexDirection: "row", alignItems: "center", justifyContent: "space-between" }]}>
+            <ThemedText type="subtitle" style={styles.sectionTitle}>育成アドバイスが必要ですか？</ThemedText>
+            <Pressable
+              style={[styles.checkboxContainer, { backgroundColor: needsAdvice ? colors.tint : colors.elevated }]}
+              onPress={() => setNeedsAdvice(!needsAdvice)}
+            >
+              {needsAdvice && <IconSymbol name="checkmark" size={20} color="#FFFFFF" />}
+            </Pressable>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -400,5 +413,12 @@ const styles = StyleSheet.create({
     fontSize: 16,
     lineHeight: 22,
     minHeight: 120,
+  },
+  checkboxContainer: {
+    width: 44,
+    height: 44,
+    borderRadius: 8,
+    alignItems: "center",
+    justifyContent: "center",
   },
 });

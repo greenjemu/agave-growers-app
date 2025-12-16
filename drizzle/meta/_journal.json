@@ -15,6 +15,13 @@
       "when": 1765868577936,
       "tag": "0001_pink_mach_iv",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1765871337715,
+      "tag": "0002_windy_stingray",
+      "breakpoints": true
     }
   ]
 }

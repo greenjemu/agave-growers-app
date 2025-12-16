@@ -31,12 +31,29 @@ export const posts = mysqlTable("posts", {
   description: text("description"),
   likesCount: int("likesCount").default(0).notNull(),
   commentsCount: int("commentsCount").default(0).notNull(),
+  needsAdvice: int("needsAdvice").default(0).notNull(),
+  sellerAdvice: text("sellerAdvice"),
+  sellerAdviceAt: timestamp("sellerAdviceAt"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });
 
 export type Post = typeof posts.$inferSelect;
 export type InsertPost = typeof posts.$inferInsert;
+
+/**
+ * Seller advice on posts
+ */
+export const sellerAdvices = mysqlTable("sellerAdvices", {
+  id: int("id").autoincrement().primaryKey(),
+  postId: int("postId").notNull(),
+  sellerId: int("sellerId").notNull(),
+  advice: text("advice").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type SellerAdvice = typeof sellerAdvices.$inferSelect;
+export type InsertSellerAdvice = typeof sellerAdvices.$inferInsert;
 
 /**
  * Likes on posts
