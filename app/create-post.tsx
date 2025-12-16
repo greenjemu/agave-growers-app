@@ -1,7 +1,7 @@
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
-import { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -22,6 +22,8 @@ import { Colors, Spacing, Radius } from "@/constants/theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { useAuth } from "@/hooks/use-auth";
 import { trpc } from "@/lib/trpc";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as AuthLib from "@/lib/auth";
 
 const POPULAR_VARIETIES = [
   "チタノタ",
@@ -47,6 +49,16 @@ export default function CreatePostScreen() {
   const [variety, setVariety] = useState("");
   const [description, setDescription] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isDemoMode, setIsDemoMode] = useState(false);
+
+  // デモモード判定
+  useEffect(() => {
+    const checkDemoMode = async () => {
+      const demoMode = await AsyncStorage.getItem("is_demo_mode");
+      setIsDemoMode(demoMode === "true");
+    };
+    checkDemoMode();
+  }, []);
 
   const createMutation = trpc.posts.create.useMutation({
     onSuccess: () => {
@@ -104,18 +116,56 @@ export default function CreatePostScreen() {
       return;
     }
 
-    if (!isAuthenticated) {
+    if (!isAuthenticated && !isDemoMode) {
       Alert.alert("ログインが必要です");
       return;
     }
 
     setIsSubmitting(true);
     try {
-      await createMutation.mutateAsync({
-        imageBase64,
-        variety: variety || undefined,
-        description: description || undefined,
-      });
+      if (isDemoMode) {
+        // デモモード時の投稿処理
+        const user = await AuthLib.getUserInfo();
+        if (!user) {
+          Alert.alert("エラー", "ユーザー情報が見つかりません");
+          return;
+        }
+
+        // デモ投稿をローカルストレージに保存
+        const demoPost = {
+          id: Date.now(),
+          userId: user.id,
+          imageUrl: imageUri,
+          imageBase64,
+          variety: variety || null,
+          description: description || null,
+          likesCount: 0,
+          commentsCount: 0,
+          createdAt: new Date(),
+          user: {
+            id: user.id,
+            name: user.name,
+            avatarUrl: null,
+          },
+          isLiked: false,
+        };
+
+        // ローカルストレージに保存
+        const demoPosts = await AsyncStorage.getItem("demo_posts");
+        const posts = demoPosts ? JSON.parse(demoPosts) : [];
+        posts.unshift(demoPost);
+        await AsyncStorage.setItem("demo_posts", JSON.stringify(posts));
+
+        Alert.alert("成功", "デモ投稿が作成されました");
+        router.back();
+      } else {
+        // 通常の投稿処理
+        await createMutation.mutateAsync({
+          imageBase64,
+          variety: variety || undefined,
+          description: description || undefined,
+        });
+      }
     } finally {
       setIsSubmitting(false);
     }

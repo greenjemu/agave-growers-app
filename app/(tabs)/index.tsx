@@ -1,6 +1,6 @@
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
-import { useCallback, useState } from "react";
+import { useCallback, useState, useEffect } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -18,6 +18,8 @@ import { Colors, Spacing, Radius } from "@/constants/theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { trpc } from "@/lib/trpc";
 import { useAuth } from "@/hooks/use-auth";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+
 
 type PostWithUser = {
   id: number;
@@ -91,6 +93,24 @@ export default function HomeScreen() {
   const colors = Colors[colorScheme ?? "light"];
   const { isAuthenticated } = useAuth();
   const [refreshing, setRefreshing] = useState(false);
+  const [isDemoMode, setIsDemoMode] = useState(false);
+  const [demoPosts, setDemoPosts] = useState<PostWithUser[]>([]);
+
+  // デモモード判定とデモ投稿読み込み
+  useEffect(() => {
+    const loadDemoData = async () => {
+      const demoMode = await AsyncStorage.getItem("is_demo_mode");
+      setIsDemoMode(demoMode === "true");
+
+      if (demoMode === "true") {
+        const demoPostsData = await AsyncStorage.getItem("demo_posts");
+        if (demoPostsData) {
+          setDemoPosts(JSON.parse(demoPostsData));
+        }
+      }
+    };
+    loadDemoData();
+  }, []);
 
   const { data: posts, isLoading, refetch } = trpc.posts.feed.useQuery();
   const likeMutation = trpc.posts.toggleLike.useMutation({
@@ -99,9 +119,16 @@ export default function HomeScreen() {
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
-    await refetch();
+    if (isDemoMode) {
+      const demoPostsData = await AsyncStorage.getItem("demo_posts");
+      if (demoPostsData) {
+        setDemoPosts(JSON.parse(demoPostsData));
+      }
+    } else {
+      await refetch();
+    }
     setRefreshing(false);
-  }, [refetch]);
+  }, [refetch, isDemoMode]);
 
   const handleLike = (postId: number) => {
     if (!isAuthenticated) {
@@ -141,13 +168,13 @@ export default function HomeScreen() {
         </Pressable>
       </View>
 
-      {isLoading ? (
+      {isLoading && !isDemoMode ? (
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color={colors.tint} />
         </View>
       ) : (
         <FlatList
-          data={posts as PostWithUser[] | undefined}
+          data={isDemoMode ? (demoPosts as PostWithUser[]) : (posts as PostWithUser[] | undefined)}
           keyExtractor={(item) => item.id.toString()}
           renderItem={renderPost}
           contentContainerStyle={styles.listContent}
