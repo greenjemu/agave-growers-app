@@ -66,3 +66,23 @@
 - [ ] 販売者コメント機能を実装
 - [ ] 販売者コメントを「公式アドバイス」として表示
 - [ ] 非同期対応を前提とした UI を実装
+
+
+## Google OAuth ログイン機能
+- [x] Google Cloud Console でプロジェクト設定
+- [x] Google OAuth クライアントID取得
+- [ ] expo-auth-session で Google OAuth 実装
+- [ ] ログイン画面を Google ログインに対応
+
+## 管理者画面
+- [x] ユーザーテーブルに isAdmin フラグを追加
+- [x] 管理者判定ロジックを実装（メールアドレスベース）
+- [ ] 管理者専用タブを追加
+- [ ] 相談中の投稿をフィルタリング表示
+- [ ] 管理者コメント機能を実装
+
+## TestFlight 配布
+- [ ] Apple Developer アカウント設定
+- [ ] TestFlight 用ビルド設定
+- [ ] ipa ファイル生成
+- [ ] TestFlight にアップロード

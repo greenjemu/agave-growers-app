@@ -1,6 +1,5 @@
-import * as WebBrowser from "expo-web-browser";
 import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   ActivityIndicator,
   Platform,
@@ -18,6 +17,8 @@ import { useColorScheme } from "@/hooks/use-color-scheme";
 import { getLoginUrl } from "@/constants/oauth";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as AuthLib from "@/lib/auth";
+import * as WebBrowser from "expo-web-browser";
+import * as Google from "expo-auth-session/providers/google";
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -26,11 +27,56 @@ export default function LoginScreen() {
   const colors = Colors[colorScheme ?? "light"];
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [isDemoLoading, setIsDemoLoading] = useState(false);
+  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
+
+  const [request, response, promptAsync] = Google.useAuthRequest({
+    clientId: process.env.EXPO_PUBLIC_GOOGLE_OAUTH_CLIENT_ID || "",
+    redirectUri: "https://auth.expo.io/@greenjemugardendev/agave-growers-app",
+  });
+
+  useEffect(() => {
+    if (response?.type === "success") {
+      const { authentication } = response;
+      if (authentication?.accessToken) {
+        handleGoogleLogin(authentication.accessToken);
+      }
+    }
+  }, [response]);
+
+  const handleGoogleLogin = async (accessToken: string) => {
+    try {
+      // Google API から ユーザー情報を取得
+      const userInfo = await fetch("https://www.googleapis.com/oauth2/v2/userinfo", {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+      const userData = await userInfo.json();
+
+      // ユーザー情報をローカルストレージに保存
+      const user = {
+        id: Math.floor(Math.random() * 1000000),
+        openId: userData.id,
+        name: userData.name,
+        email: userData.email,
+        loginMethod: "google",
+        lastSignedIn: new Date(),
+      };
+
+      await AuthLib.setUserInfo(user);
+      await AsyncStorage.setItem("is_demo_mode", "false");
+      await AsyncStorage.setItem("google_access_token", accessToken);
+
+      router.replace("/(tabs)");
+    } catch (error) {
+      console.error("[Google Auth] Login error:", error);
+      alert("ログインに失敗しました");
+    } finally {
+      setIsGoogleLoading(false);
+    }
+  };
 
   const handleDemoLogin = async () => {
     try {
       setIsDemoLoading(true);
-      // デモユーザーの認証情報をローカルストレージに保存
       const demoUser = {
         id: 999,
         openId: "demo-user",
@@ -39,12 +85,10 @@ export default function LoginScreen() {
         loginMethod: "demo",
         lastSignedIn: new Date(),
       };
-      
-      // Authモジュールを使用してデモユーザーを保存
+
       await AuthLib.setUserInfo(demoUser);
       await AsyncStorage.setItem("is_demo_mode", "true");
-      
-      // ホーム画面に遷移
+
       router.replace("/(tabs)");
     } catch (error) {
       console.error("[Demo] Login error:", error);
@@ -108,7 +152,7 @@ export default function LoginScreen() {
         <View style={[styles.logoContainer, { backgroundColor: colors.tint }]}>
           <IconSymbol name="leaf.fill" size={64} color="#FFFFFF" />
         </View>
-        <ThemedText type="title" style={styles.title}>アガベコミュニティ</ThemedText>
+        <ThemedText type="title" style={styles.title}>Green Jemu Garden</ThemedText>
         <ThemedText style={[styles.subtitle, { color: colors.textSecondary }]}>
           アガベ愛好家のためのコミュニティアプリ
         </ThemedText>
@@ -129,14 +173,17 @@ export default function LoginScreen() {
         </View>
 
         <Pressable
-          style={[styles.loginButton, { backgroundColor: colors.tint }, isLoggingIn && styles.buttonDisabled]}
-          onPress={handleLogin}
-          disabled={isLoggingIn}
+          style={[styles.googleButton, { backgroundColor: "#FFFFFF", borderColor: colors.border }, isGoogleLoading && styles.buttonDisabled]}
+          onPress={() => {
+            setIsGoogleLoading(true);
+            promptAsync();
+          }}
+          disabled={isGoogleLoading || !request}
         >
-          {isLoggingIn ? (
-            <ActivityIndicator color="#FFFFFF" />
+          {isGoogleLoading ? (
+            <ActivityIndicator color="#000" />
           ) : (
-            <ThemedText style={styles.loginButtonText}>ログインして始める</ThemedText>
+            <ThemedText style={[styles.googleButtonText, { color: "#000" }]}>Google でログイン</ThemedText>
           )}
         </Pressable>
 
@@ -166,94 +213,105 @@ const styles = StyleSheet.create({
   },
   header: {
     flexDirection: "row",
-    alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: Spacing.sm,
-    paddingBottom: Spacing.sm,
-    borderBottomWidth: StyleSheet.hairlineWidth,
+    alignItems: "center",
+    paddingHorizontal: Spacing.md,
+    paddingBottom: Spacing.md,
+    borderBottomWidth: 1,
     borderBottomColor: "#E5E5E5",
   },
   headerButton: {
-    width: 44,
-    height: 44,
-    alignItems: "center",
+    width: 40,
+    height: 40,
     justifyContent: "center",
+    alignItems: "center",
   },
   content: {
     flex: 1,
-    alignItems: "center",
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.lg,
     justifyContent: "center",
-    padding: Spacing.xl,
-    gap: Spacing.md,
   },
   logoContainer: {
-    width: 120,
-    height: 120,
-    borderRadius: 30,
-    alignItems: "center",
+    width: 100,
+    height: 100,
+    borderRadius: 50,
     justifyContent: "center",
-    marginBottom: Spacing.md,
+    alignItems: "center",
+    marginBottom: Spacing.lg,
+    alignSelf: "center",
   },
   title: {
     fontSize: 28,
-    lineHeight: 36,
+    fontWeight: "bold",
     textAlign: "center",
+    marginBottom: Spacing.sm,
   },
   subtitle: {
-    fontSize: 16,
-    lineHeight: 22,
+    fontSize: 14,
     textAlign: "center",
+    marginBottom: Spacing.lg,
   },
   features: {
-    marginTop: Spacing.lg,
-    marginBottom: Spacing.lg,
+    marginBottom: Spacing.xl,
     gap: Spacing.md,
-    width: "100%",
   },
   featureItem: {
     flexDirection: "row",
     alignItems: "center",
-    gap: Spacing.sm,
+    gap: Spacing.md,
   },
   featureText: {
+    fontSize: 14,
+    flex: 1,
+  },
+  googleButton: {
+    paddingVertical: Spacing.md,
+    paddingHorizontal: Spacing.lg,
+    borderRadius: Radius.button,
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: Spacing.md,
+    borderWidth: 1,
+    flexDirection: "row",
+    gap: Spacing.sm,
+  },
+  googleButtonText: {
     fontSize: 16,
-    lineHeight: 22,
+    fontWeight: "600",
+  },
+  demoButton: {
+    paddingVertical: Spacing.md,
+    paddingHorizontal: Spacing.lg,
+    borderRadius: Radius.button,
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: Spacing.md,
+    borderWidth: 2,
+  },
+  demoButtonText: {
+    fontSize: 16,
+    fontWeight: "600",
   },
   loginButton: {
-    width: "100%",
     paddingVertical: Spacing.md,
+    paddingHorizontal: Spacing.lg,
     borderRadius: Radius.button,
-    alignItems: "center",
     justifyContent: "center",
-    minHeight: 52,
+    alignItems: "center",
+    marginBottom: Spacing.md,
+  },
+  loginButtonText: {
+    color: "#FFFFFF",
+    fontSize: 16,
+    fontWeight: "600",
   },
   buttonDisabled: {
     opacity: 0.6,
   },
-  loginButtonText: {
-    color: "#FFFFFF",
-    fontSize: 18,
-    lineHeight: 24,
-    fontWeight: "600",
-  },
-  demoButton: {
-    width: "100%",
-    paddingVertical: Spacing.md,
-    borderRadius: Radius.button,
-    alignItems: "center",
-    justifyContent: "center",
-    minHeight: 52,
-    borderWidth: 2,
-  },
-  demoButtonText: {
-    fontSize: 18,
-    lineHeight: 24,
-    fontWeight: "600",
-  },
   termsText: {
     fontSize: 12,
-    lineHeight: 16,
     textAlign: "center",
-    marginTop: Spacing.sm,
+    marginTop: Spacing.lg,
   },
 });
