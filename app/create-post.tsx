@@ -112,6 +112,7 @@ export default function CreatePostScreen() {
   };
 
   const handleSubmit = async () => {
+    console.log("[CreatePost] handleSubmit called, isDemoMode:", isDemoMode);
     if (!imageBase64) {
       Alert.alert("画像を選択してください");
       return;

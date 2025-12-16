@@ -1,54 +1,76 @@
 /**
- * Agave Community App Theme
- * Green-based color palette inspired by agave plants
+ * Green Jemu Garden - Japanese Modern & Eye-Friendly Colors
+ * Primary: Muted sage green (和モダンな深緑)
+ * Accent: Warm beige (温かみのあるベージュ)
+ * Philosophy: Sophisticated, calming, and easy on the eyes
  */
 
 import { Platform } from "react-native";
 
-// Primary accent colors
-const accentLight = "#2D5A27"; // Deep green
-const accentDark = "#4A7C43"; // Lighter green for dark mode
+// Primary colors
+const tintColorLight = "#5a7a6f"; // Muted sage green
+const tintColorDark = "#8fa89d"; // Lighter sage for dark mode
 
 export const Colors = {
   light: {
-    text: "#1A1A1A",
-    textSecondary: "#666666",
-    textDisabled: "#AAAAAA",
-    background: "#F5F5F0", // Off-white with natural tone
-    card: "#FFFFFF",
-    elevated: "#FAFAFA",
-    tint: accentLight,
-    icon: "#687076",
-    tabIconDefault: "#687076",
-    tabIconSelected: accentLight,
-    border: "#E5E5E5",
-    success: "#34C759",
-    error: "#FF3B30",
-    like: "#FF3B30",
+    text: "#2d3d38", // Deep charcoal (目に優しい濃いグレー)
+    background: "#f5f3f0", // Warm off-white (温かみのあるオフホワイト)
+    tint: tintColorLight, // Muted sage green
+    icon: "#7a8d85", // Muted green-gray
+    tabIconDefault: "#a8b8b0", // Light muted green
+    tabIconSelected: tintColorLight, // Sage green
+    card: "#fefdfb", // Cream white
+    elevated: "#f0ede8", // Light beige
+    textSecondary: "#6b7a75", // Medium gray-green
+    textDisabled: "#b8c4bf", // Light muted green
+    border: "#d4c4bb", // Light border
+    error: "#c85a54", // Muted red
+    like: "#d4a574", // Warm gold
   },
   dark: {
-    text: "#ECEDEE",
-    textSecondary: "#9BA1A6",
-    textDisabled: "#666666",
-    background: "#121212",
-    card: "#1E1E1E",
-    elevated: "#2A2A2A",
-    tint: accentDark,
-    icon: "#9BA1A6",
-    tabIconDefault: "#9BA1A6",
-    tabIconSelected: accentDark,
-    border: "#333333",
-    success: "#30D158",
-    error: "#FF453A",
-    like: "#FF453A",
+    text: "#e8e6e2", // Light cream (目に優しい薄い色)
+    background: "#1a1f1d", // Deep charcoal
+    tint: tintColorDark, // Lighter sage
+    icon: "#7a8d85", // Muted green-gray
+    tabIconDefault: "#5a6b65", // Dark muted green
+    tabIconSelected: tintColorDark, // Light sage
+    card: "#242a27", // Dark gray
+    elevated: "#2d3530", // Slightly lighter dark gray
+    textSecondary: "#a8b8b0", // Light muted green
+    textDisabled: "#5a6b65", // Dark muted green
+    border: "#3d4540", // Dark border
+    error: "#d4a574", // Warm gold (for error in dark mode)
+    like: "#d4a574", // Warm gold
   },
+};
+
+export const Spacing = {
+  xs: 4,
+  sm: 8,
+  md: 12,
+  lg: 16,
+  xl: 24,
+  xxl: 32,
+};
+
+export const Radius = {
+  sm: 8,
+  md: 12,
+  lg: 16,
+  xl: 20,
+  card: 12,
+  button: 8,
 };
 
 export const Fonts = Platform.select({
   ios: {
+    /** iOS `UIFontDescriptorSystemDesignDefault` */
     sans: "system-ui",
+    /** iOS `UIFontDescriptorSystemDesignSerif` */
     serif: "ui-serif",
+    /** iOS `UIFontDescriptorSystemDesignRounded` */
     rounded: "ui-rounded",
+    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
     mono: "ui-monospace",
   },
   default: {
@@ -64,20 +86,3 @@ export const Fonts = Platform.select({
     mono: "SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace",
   },
 });
-
-// Spacing based on 8pt grid
-export const Spacing = {
-  xs: 4,
-  sm: 8,
-  md: 16,
-  lg: 24,
-  xl: 32,
-};
-
-// Border radius
-export const Radius = {
-  button: 12,
-  card: 16,
-  sheet: 24,
-  avatar: 9999, // Full circle
-};
