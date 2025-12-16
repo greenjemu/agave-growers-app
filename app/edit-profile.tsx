@@ -1,7 +1,7 @@
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -22,6 +22,9 @@ import { Colors, Spacing, Radius } from "@/constants/theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { useAuth } from "@/hooks/use-auth";
 import { trpc } from "@/lib/trpc";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as AuthLib from "@/lib/auth";
+
 
 export default function EditProfileScreen() {
   const router = useRouter();
@@ -35,6 +38,16 @@ export default function EditProfileScreen() {
   const [avatarUri, setAvatarUri] = useState<string | null>(null);
   const [avatarBase64, setAvatarBase64] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [isDemoMode, setIsDemoMode] = useState(false);
+
+  // デモモード判定
+  useEffect(() => {
+    const checkDemoMode = async () => {
+      const demoMode = await AsyncStorage.getItem("is_demo_mode");
+      setIsDemoMode(demoMode === "true");
+    };
+    checkDemoMode();
+  }, []);
 
   const updateProfileMutation = trpc.user.updateProfile.useMutation();
   const uploadAvatarMutation = trpc.user.uploadAvatar.useMutation();
@@ -63,19 +76,38 @@ export default function EditProfileScreen() {
   const handleSave = async () => {
     setIsSaving(true);
     try {
-      // Upload avatar if changed
-      if (avatarBase64) {
-        await uploadAvatarMutation.mutateAsync({ base64: avatarBase64 });
+      if (isDemoMode) {
+        // デモモード時のプロフィール保存
+        const currentUser = await AuthLib.getUserInfo();
+        if (!currentUser) {
+          Alert.alert("エラー", "ユーザー情報が見つかりません");
+          return;
+        }
+
+        const updatedUser = {
+          ...currentUser,
+          name: name || currentUser.name,
+        };
+
+        await AuthLib.setUserInfo(updatedUser);
+        Alert.alert("成功", "プロフィールが更新されました");
+        router.back();
+      } else {
+        // 通常のプロフィール更新
+        // Upload avatar if changed
+        if (avatarBase64) {
+          await uploadAvatarMutation.mutateAsync({ base64: avatarBase64 });
+        }
+
+        // Update profile
+        await updateProfileMutation.mutateAsync({
+          name: name || undefined,
+          bio: bio || undefined,
+        });
+
+        await refresh();
+        router.back();
       }
-
-      // Update profile
-      await updateProfileMutation.mutateAsync({
-        name: name || undefined,
-        bio: bio || undefined,
-      });
-
-      await refresh();
-      router.back();
     } catch (error: any) {
       Alert.alert("エラー", error.message || "保存に失敗しました");
     } finally {

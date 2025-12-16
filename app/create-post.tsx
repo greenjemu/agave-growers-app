@@ -116,10 +116,7 @@ export default function CreatePostScreen() {
       return;
     }
 
-    if (!isAuthenticated && !isDemoMode) {
-      Alert.alert("ログインが必要です");
-      return;
-    }
+
 
     setIsSubmitting(true);
     try {

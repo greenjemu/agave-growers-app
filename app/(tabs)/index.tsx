@@ -155,13 +155,7 @@ export default function HomeScreen() {
           <ThemedText type="title" style={styles.headerTitle}>アガベ</ThemedText>
         </View>
         <Pressable
-          onPress={() => {
-            if (!isAuthenticated) {
-              router.push("/login");
-            } else {
-              router.push("/create-post");
-            }
-          }}
+          onPress={() => router.push("/create-post")}
           style={[styles.createButton, { backgroundColor: colors.tint }]}
         >
           <IconSymbol name="plus" size={24} color="#FFFFFF" />

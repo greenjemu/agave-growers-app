@@ -1,7 +1,7 @@
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
-import { useCallback, useState } from "react";
+import { useCallback, useState, useEffect } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -21,6 +21,9 @@ import { useColorScheme } from "@/hooks/use-color-scheme";
 import { useAuth } from "@/hooks/use-auth";
 import { getLoginUrl } from "@/constants/oauth";
 import { trpc } from "@/lib/trpc";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as AuthLib from "@/lib/auth";
+
 
 type PostItem = {
   id: number;
@@ -37,6 +40,21 @@ export default function ProfileScreen() {
   const { user, isAuthenticated, loading: authLoading, logout } = useAuth();
   const [refreshing, setRefreshing] = useState(false);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
+  const [isDemoMode, setIsDemoMode] = useState(false);
+  const [demoUser, setDemoUser] = useState<any>(null);
+
+  // デモモード判定
+  useEffect(() => {
+    const checkDemoMode = async () => {
+      const demoMode = await AsyncStorage.getItem("is_demo_mode");
+      if (demoMode === "true") {
+        setIsDemoMode(true);
+        const user = await AuthLib.getUserInfo();
+        setDemoUser(user);
+      }
+    };
+    checkDemoMode();
+  }, []);
 
   const { data: posts, isLoading: postsLoading, refetch } = trpc.posts.byUser.useQuery(
     { userId: user?.id ?? 0 },
@@ -109,7 +127,7 @@ export default function ProfileScreen() {
     );
   }
 
-  if (!isAuthenticated) {
+  if (!isAuthenticated && !isDemoMode) {
     return (
       <ThemedView style={styles.container}>
         <View style={[styles.header, { paddingTop: Math.max(insets.top, Spacing.md), backgroundColor: colors.card }]}>
@@ -133,6 +151,14 @@ export default function ProfileScreen() {
               <ThemedText style={styles.loginButtonText}>ログイン</ThemedText>
             )}
           </Pressable>
+          {isDemoMode && demoUser && (
+            <Pressable
+              style={[styles.editButton, { backgroundColor: colors.tint }]}
+              onPress={() => router.push("/edit-profile" as any)}
+            >
+              <ThemedText style={styles.editButtonText}>プロフィール編集</ThemedText>
+            </Pressable>
+          )}
         </View>
       </ThemedView>
     );
