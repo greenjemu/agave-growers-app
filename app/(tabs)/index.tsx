@@ -19,6 +19,7 @@ import { useColorScheme } from "@/hooks/use-color-scheme";
 import { trpc } from "@/lib/trpc";
 import { useAuth } from "@/hooks/use-auth";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as AuthLib from "@/lib/auth";
 
 
 type PostWithUser = {
@@ -147,12 +148,30 @@ export default function HomeScreen() {
     />
   );
 
+  const handleDemoLogin = async () => {
+    try {
+      const demoUser = {
+        id: 999,
+        openId: "demo-user",
+        name: "デモユーザー",
+        email: "demo@agave.local",
+        loginMethod: "demo",
+        lastSignedIn: new Date(),
+      };
+      await AuthLib.setUserInfo(demoUser);
+      await AsyncStorage.setItem("is_demo_mode", "true");
+      setIsDemoMode(true);
+    } catch (error) {
+      console.error("[Demo] Login error:", error);
+    }
+  };
+
   return (
     <ThemedView style={styles.container}>
       <View style={[styles.header, { paddingTop: Math.max(insets.top, Spacing.md), backgroundColor: colors.card }]}>
         <View style={styles.headerContent}>
           <IconSymbol name="leaf.fill" size={28} color={colors.tint} />
-          <ThemedText type="title" style={styles.headerTitle}>アガベ</ThemedText>
+          <ThemedText type="title" style={styles.headerTitle}>Green Jemu Garden</ThemedText>
         </View>
         <Pressable
           onPress={() => router.push("/create-post")}
@@ -161,6 +180,23 @@ export default function HomeScreen() {
           <IconSymbol name="plus" size={24} color="#FFFFFF" />
         </Pressable>
       </View>
+
+      {!isAuthenticated && !isDemoMode && (
+        <View style={[styles.demoPrompt, { backgroundColor: colors.elevated }]}>
+          <View style={styles.demoPromptContent}>
+            <ThemedText type="defaultSemiBold" style={styles.demoPromptTitle}>デモで試す</ThemedText>
+            <ThemedText style={[styles.demoPromptText, { color: colors.textSecondary }]}>
+              ログインなしでアプリを体験できます
+            </ThemedText>
+          </View>
+          <Pressable
+            onPress={handleDemoLogin}
+            style={[styles.demoPromptButton, { backgroundColor: colors.tint }]}
+          >
+            <ThemedText style={styles.demoPromptButtonText}>試す</ThemedText>
+          </Pressable>
+        </View>
+      )}
 
       {isLoading && !isDemoMode ? (
         <View style={styles.loadingContainer}>
@@ -304,5 +340,39 @@ const styles = StyleSheet.create({
   emptySubtext: {
     fontSize: 14,
     lineHeight: 20,
+  },
+  demoPrompt: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginHorizontal: Spacing.md,
+    marginVertical: Spacing.md,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.sm,
+    borderRadius: Radius.card,
+  },
+  demoPromptContent: {
+    flex: 1,
+    gap: 4,
+  },
+  demoPromptTitle: {
+    fontSize: 16,
+    lineHeight: 22,
+  },
+  demoPromptText: {
+    fontSize: 13,
+    lineHeight: 18,
+  },
+  demoPromptButton: {
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.sm,
+    borderRadius: Radius.button,
+    marginLeft: Spacing.sm,
+  },
+  demoPromptButtonText: {
+    color: "#FFFFFF",
+    fontSize: 14,
+    lineHeight: 20,
+    fontWeight: "600",
   },
 });
