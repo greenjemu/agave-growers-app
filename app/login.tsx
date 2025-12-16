@@ -16,6 +16,8 @@ import { IconSymbol } from "@/components/ui/icon-symbol";
 import { Colors, Spacing, Radius } from "@/constants/theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { getLoginUrl } from "@/constants/oauth";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as AuthLib from "@/lib/auth";
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -23,6 +25,33 @@ export default function LoginScreen() {
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme ?? "light"];
   const [isLoggingIn, setIsLoggingIn] = useState(false);
+  const [isDemoLoading, setIsDemoLoading] = useState(false);
+
+  const handleDemoLogin = async () => {
+    try {
+      setIsDemoLoading(true);
+      // デモユーザーの認証情報をローカルストレージに保存
+      const demoUser = {
+        id: 999,
+        openId: "demo-user",
+        name: "デモユーザー",
+        email: "demo@agave.local",
+        loginMethod: "demo",
+        lastSignedIn: new Date(),
+      };
+      
+      // Authモジュールを使用してデモユーザーを保存
+      await AuthLib.setUserInfo(demoUser);
+      await AsyncStorage.setItem("is_demo_mode", "true");
+      
+      // ホーム画面に遷移
+      router.replace("/(tabs)");
+    } catch (error) {
+      console.error("[Demo] Login error:", error);
+    } finally {
+      setIsDemoLoading(false);
+    }
+  };
 
   const handleLogin = async () => {
     try {
@@ -111,6 +140,18 @@ export default function LoginScreen() {
           )}
         </Pressable>
 
+        <Pressable
+          style={[styles.demoButton, { borderColor: colors.tint }, isDemoLoading && styles.buttonDisabled]}
+          onPress={handleDemoLogin}
+          disabled={isDemoLoading}
+        >
+          {isDemoLoading ? (
+            <ActivityIndicator color={colors.tint} />
+          ) : (
+            <ThemedText style={[styles.demoButtonText, { color: colors.tint }]}>デモで試す</ThemedText>
+          )}
+        </Pressable>
+
         <ThemedText style={[styles.termsText, { color: colors.textDisabled }]}>
           ログインすることで、利用規約とプライバシーポリシーに同意したものとみなされます
         </ThemedText>
@@ -191,6 +232,20 @@ const styles = StyleSheet.create({
   },
   loginButtonText: {
     color: "#FFFFFF",
+    fontSize: 18,
+    lineHeight: 24,
+    fontWeight: "600",
+  },
+  demoButton: {
+    width: "100%",
+    paddingVertical: Spacing.md,
+    borderRadius: Radius.button,
+    alignItems: "center",
+    justifyContent: "center",
+    minHeight: 52,
+    borderWidth: 2,
+  },
+  demoButtonText: {
     fontSize: 18,
     lineHeight: 24,
     fontWeight: "600",
