@@ -33,6 +33,7 @@ export function useAuth(options?: UseAuthOptions) {
             email: apiUser.email,
             loginMethod: apiUser.loginMethod,
             lastSignedIn: new Date(apiUser.lastSignedIn),
+            role: apiUser.role,
           };
           setUser(userInfo);
           // Cache user info in localStorage for faster subsequent loads
@@ -95,6 +96,7 @@ export function useAuth(options?: UseAuthOptions) {
   }, []);
 
   const isAuthenticated = useMemo(() => Boolean(user), [user]);
+  const isAdmin = useMemo(() => user?.role === "admin", [user]);
 
   useEffect(() => {
     console.log("[useAuth] useEffect triggered, autoFetch:", autoFetch, "platform:", Platform.OS);
@@ -137,6 +139,7 @@ export function useAuth(options?: UseAuthOptions) {
     loading,
     error,
     isAuthenticated,
+    isAdmin,
     refresh: fetchUser,
     logout,
   };

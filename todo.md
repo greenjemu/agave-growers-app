@@ -71,15 +71,15 @@
 ## Google OAuth ログイン機能
 - [x] Google Cloud Console でプロジェクト設定
 - [x] Google OAuth クライアントID取得
-- [ ] expo-auth-session で Google OAuth 実装
-- [ ] ログイン画面を Google ログインに対応
+- [x] expo-auth-session で Google OAuth 実装
+- [x] ログイン画面を Google ログインに対応
 
-## 管理者画面
+### 管理画面
 - [x] ユーザーテーブルに isAdmin フラグを追加
-- [x] 管理者判定ロジックを実装（メールアドレスベース）
-- [ ] 管理者専用タブを追加
-- [ ] 相談中の投稿をフィルタリング表示
-- [ ] 管理者コメント機能を実装
+- [x] 管理者判定ロジクを実装（メールアドレスベース）
+- [x] 管理者専用タブを追加
+- [x] 相談中の投稿をフィルタリング表示
+- [ ] 管理者コメント機能を実装装
 
 ## TestFlight 配布
 - [ ] Apple Developer アカウント設定

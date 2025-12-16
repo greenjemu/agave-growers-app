@@ -259,3 +259,11 @@ export async function getUnreadMessageCount(userId: number): Promise<number> {
   
   return result[0]?.count ?? 0;
 }
+
+// ============ CONSULTATION FUNCTIONS ============
+
+export async function getConsultationPosts(limit: number = 100, offset: number = 0) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(posts).where(eq(posts.needsAdvice, 1)).orderBy(desc(posts.createdAt)).limit(limit).offset(offset);
+}

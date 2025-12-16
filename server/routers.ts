@@ -187,6 +187,28 @@ export const appRouter = router({
         });
         return { id: commentId };
       }),
+
+    consultations: publicProcedure
+      .query(async ({ ctx }) => {
+        if (!ctx.user || ctx.user.role !== "admin") {
+          return [];
+        }
+        
+        const posts = await db.getConsultationPosts();
+        
+        const postsWithUser = await Promise.all(
+          posts.map(async (post) => {
+            const user = await db.getUserById(post.userId);
+            return {
+              ...post,
+              userName: user?.name || "Unknown",
+              userEmail: user?.email || "Unknown",
+            };
+          })
+        );
+        
+        return postsWithUser;
+      }),
   }),
 
   // Messages
