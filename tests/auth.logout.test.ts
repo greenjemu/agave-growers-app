@@ -18,6 +18,8 @@ function createAuthContext(): { ctx: TrpcContext; clearedCookies: CookieCall[] }
     openId: "sample-user",
     email: "sample@example.com",
     name: "Sample User",
+    avatarUrl: null,
+    bio: null,
     loginMethod: "manus",
     role: "user",
     createdAt: new Date(),
@@ -29,7 +31,11 @@ function createAuthContext(): { ctx: TrpcContext; clearedCookies: CookieCall[] }
     user,
     req: {
       protocol: "https",
-      headers: {},
+      hostname: "localhost",
+      headers: {
+        host: "localhost:3000",
+      },
+      get: (name: string) => name === "host" ? "localhost:3000" : undefined,
     } as TrpcContext["req"],
     res: {
       clearCookie: (name: string, options: Record<string, unknown>) => {

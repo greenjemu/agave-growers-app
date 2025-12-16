@@ -9,21 +9,45 @@ type IconMapping = Record<SymbolViewProps["name"], ComponentProps<typeof Materia
 type IconSymbolName = keyof typeof MAPPING;
 
 /**
- * Add your SF Symbols to Material Icons mappings here.
- * - see Material Icons in the [Icons Directory](https://icons.expo.fyi).
- * - see SF Symbols in the [SF Symbols](https://developer.apple.com/sf-symbols/) app.
+ * SF Symbols to Material Icons mappings
  */
 const MAPPING = {
+  // Navigation
   "house.fill": "home",
+  "magnifyingglass": "search",
+  "message.fill": "chat-bubble",
+  "person.fill": "person",
+  
+  // Actions
+  "plus": "add",
+  "plus.circle.fill": "add-circle",
+  "heart.fill": "favorite",
+  "heart": "favorite-border",
   "paperplane.fill": "send",
-  "chevron.left.forwardslash.chevron.right": "code",
+  "camera.fill": "camera-alt",
+  "photo.fill": "photo",
+  "xmark": "close",
+  "xmark.circle.fill": "cancel",
+  
+  // Navigation arrows
+  "chevron.left": "chevron-left",
   "chevron.right": "chevron-right",
+  "chevron.left.forwardslash.chevron.right": "code",
+  "arrow.left": "arrow-back",
+  
+  // Profile & Settings
+  "gearshape.fill": "settings",
+  "pencil": "edit",
+  "trash.fill": "delete",
+  
+  // Misc
+  "ellipsis": "more-horiz",
+  "bubble.left.fill": "comment",
+  "leaf.fill": "eco",
 } as IconMapping;
 
 /**
  * An icon component that uses native SF Symbols on iOS, and Material Icons on Android and web.
- * This ensures a consistent look across platforms, and optimal resource usage.
- * Icon `name`s are based on SF Symbols and require manual mapping to Material Icons.
  */
 export function IconSymbol({
   name,
@@ -39,3 +63,5 @@ export function IconSymbol({
 }) {
   return <MaterialIcons color={color} size={size} name={MAPPING[name]} style={style} />;
 }
+
+export type { IconSymbolName };
