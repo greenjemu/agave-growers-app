@@ -1,0 +1,20 @@
+{
+  "version": "1.0.0",
+  "template": "expo-mobile-app",
+  "name": "Green Jemu Garden",
+  "description": "Agave community app for sharing knowledge and advice",
+  "features": ["server", "db", "user"],
+  "buildConfig": {
+    "type": "expo",
+    "platforms": ["web", "ios", "android"],
+    "outputDir": "dist",
+    "staticOutput": true
+  },
+  "deployConfig": {
+    "web": {
+      "buildCommand": "npx expo export --platform web",
+      "outputPath": "dist",
+      "staticSite": true
+    }
+  }
+}
