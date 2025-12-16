@@ -131,7 +131,7 @@ export default function CreatePostScreen() {
         const demoPost = {
           id: Date.now(),
           userId: user.id,
-          imageUrl: imageUri,
+          imageUrl: imageUri || "",
           imageBase64,
           variety: variety || null,
           description: description || null,
@@ -140,10 +140,10 @@ export default function CreatePostScreen() {
           needsAdvice: needsAdvice ? 1 : 0,
           sellerAdvice: null,
           sellerAdviceAt: null,
-          createdAt: new Date(),
+          createdAt: new Date().toISOString(),
           user: {
             id: user.id,
-            name: user.name,
+            name: user.name || "デモユーザー",
             avatarUrl: null,
           },
           isLiked: false,
@@ -180,11 +180,11 @@ export default function CreatePostScreen() {
         <ThemedText type="defaultSemiBold" style={styles.headerTitle}>新規投稿</ThemedText>
         <Pressable
           onPress={handleSubmit}
-          disabled={!imageBase64 || isSubmitting}
+          disabled={!imageBase64 || isSubmitting || !isDemoMode}
           style={[
             styles.submitButton,
             { backgroundColor: colors.tint },
-            (!imageBase64 || isSubmitting) && styles.submitButtonDisabled,
+            (!imageBase64 || isSubmitting || !isDemoMode) && styles.submitButtonDisabled,
           ]}
         >
           {isSubmitting ? (
